@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultSweep</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at 12% 0%, rgba(56,189,248,0.14), transparent 45%),
+                 radial-gradient(circle at 88% 10%, rgba(129,140,248,0.16), transparent 45%),
+                 #0b1120;
+      --card: rgba(15, 23, 42, 0.82);
+      --card-solid: #111b31;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(96, 165, 250, 0.4);
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-2: #818cf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --input: #090f1d;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg-grad);
+      color: var(--fg);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+      user-select: none;
+      overflow: hidden;
+    }
+    .shell {
+      display: flex; flex-direction: column; height: 100vh;
+      padding: 16px 20px 14px; gap: 12px;
+    }
+    .header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand img {
+      width: 40px; height: 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(99, 102, 241, 0.35);
+    }
+    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 11px; font-family: Consolas, monospace; font-weight: 600;
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(56,189,248,0.14); color: var(--primary); border: 1px solid rgba(56,189,248,0.28);
+    }
+    .badge-green { background: rgba(34,197,94,0.14); color: var(--success); border-color: rgba(34,197,94,0.3); }
+    .badge-warn { background: rgba(245,158,11,0.14); color: var(--warning); border-color: rgba(245,158,11,0.3); }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .tabs {
+      display: flex; gap: 4px; background: rgba(15, 23, 42, 0.9);
+      padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 6px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--fg); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #fff; box-shadow: 0 2px 10px rgba(56,189,248,0.28);
+    }
+    .lang-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .lang-btn:hover { border-color: var(--primary); }
+
+    .main { flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px; }
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+      backdrop-filter: blur(12px);
+    }
+    .card-title { font-size: 13px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+
+    .row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .row:last-child { margin-bottom: 0; }
+    .field-label { min-width: 170px; font-size: 12.5px; color: var(--muted); }
+    input[type="text"], input[type="number"], select {
+      background: var(--input); color: var(--fg);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 10px; font-size: 13px; outline: none; transition: border-color 0.15s;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: var(--primary); }
+    .grow { flex: 1; min-width: 180px; }
+
+    .checks { display: flex; gap: 18px; flex-wrap: wrap; margin: 6px 0 10px; }
+    label.chk { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 13px; }
+    input[type="checkbox"] { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+
+    .btn {
+      border: 1px solid var(--border); background: #1e293b; color: var(--fg);
+      padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: #334155; border-color: rgba(148,163,184,0.35); }
+    .btn-primary {
+      border: 0; color: #fff;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      box-shadow: 0 3px 14px rgba(56,189,248,0.24);
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-danger {
+      border: 0; color: #fff;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      box-shadow: 0 3px 14px rgba(239,68,68,0.24);
+    }
+    .btn-danger:hover { filter: brightness(1.1); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .metric {
+      background: rgba(9, 15, 29, 0.72); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .metric-k { font-size: 11.5px; color: var(--muted); }
+    .metric-v { font-size: 16px; font-weight: 700; font-family: Consolas, monospace; margin-top: 3px; }
+    .text-green { color: var(--success); }
+    .text-sky { color: var(--primary); }
+    .text-warn { color: var(--warning); }
+
+    .sample-list { display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; }
+    .sample-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 7px 10px; border-radius: 8px;
+      background: rgba(9, 15, 29, 0.65); border: 1px solid var(--border);
+      font-family: Consolas, monospace; font-size: 11.5px;
+    }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .drive-bar {
+      width: 100%; height: 14px; border-radius: 999px; background: #1e293b;
+      overflow: hidden; display: flex; margin: 8px 0;
+    }
+    .drive-used { background: linear-gradient(90deg, #38bdf8, #818cf8); height: 100%; transition: width 0.4s; }
+
+    .log-box {
+      background: #060b16; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; height: 100%; min-height: 360px; overflow-y: auto;
+      font-family: Consolas, monospace; font-size: 12px; line-height: 1.55;
+      color: #cbd5e1; user-select: text; white-space: pre-wrap;
+    }
+
+    .footer {
+      display: flex; flex-direction: column; gap: 6px;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .prog-track {
+      position: relative; width: 100%; height: 8px; border-radius: 999px;
+      background: #1e293b; overflow: hidden;
+    }
+    .prog-fill {
+      position: relative; height: 100%; width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.35s ease;
+    }
+    .prog-fill.active::after {
+      content: ""; position: absolute; inset: 0; width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    .foot-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--success); margin-right: 7px;
+    }
+    .dot.busy { background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <img id="app-icon" alt="VaultSweep" />
+        <div>
+          <div class="brand-title">
+            <span id="app-name">VaultSweep</span>
+            <span id="app-ver" class="badge">v2.0.0</span>
+            <span class="badge badge-green">0 B on C:\</span>
+          </div>
+          <div id="t-subtitle" class="subtitle">Duplicate Media Cleaner · GPU H.265 Video Shrinker · Disk Health &amp; Defrag</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="dedupe" id="t-tab-dedupe">Duplicates</button>
+          <button class="tab-btn" data-tab="compress" id="t-tab-compress">Video Shrink</button>
+          <button class="tab-btn" data-tab="disk" id="t-tab-disk">Disk &amp; Defrag</button>
+          <button class="tab-btn" data-tab="log" id="t-tab-log">Log</button>
+        </div>
+        <button class="lang-btn" id="btn-lang">RU / EN</button>
+      </div>
+    </div>
+
+    <!-- Main Panels -->
+    <div class="main">
+      <!-- DUPLICATES -->
+      <div id="panel-dedupe" class="panel active">
+        <div class="card">
+          <div class="row">
+            <span class="field-label" id="t-d-target">Target Drive / Folder</span>
+            <input type="text" id="dedupe-path" class="grow" value="E:\" />
+            <button class="btn" id="btn-d-browse">Browse...</button>
+          </div>
+          <div class="checks">
+            <label class="chk"><input type="checkbox" id="chk-photos" checked /><span id="t-photos">Photos (.jpg, .png, .heic, ...)</span></label>
+            <label class="chk"><input type="checkbox" id="chk-videos" checked /><span id="t-videos">Videos (.mp4, .mov, .mpg, ...)</span></label>
+            <label class="chk"><input type="checkbox" id="chk-zero" /><span id="t-zero">Also delete empty (0-byte) files</span></label>
+          </div>
+          <div class="row">
+            <span class="field-label" id="t-prio">Keep Priority Folder</span>
+            <input type="text" id="prio-folder" class="grow" placeholder="Optional top-level folder name to keep first" />
+          </div>
+          <div class="row" style="margin-top: 12px;">
+            <button class="btn btn-primary" id="btn-scan">Scan Exact Duplicates (SHA-256)</button>
+            <button class="btn btn-danger" id="btn-delete" disabled>Permanently Delete (No Trash)</button>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><div class="metric-k" id="t-m-scanned">Files Scanned</div><div class="metric-v" id="m-scanned">0</div></div>
+          <div class="metric"><div class="metric-k" id="t-m-dupes">Duplicates Found</div><div class="metric-v text-sky" id="m-dupes">0</div></div>
+          <div class="metric"><div class="metric-k" id="t-m-save">Space to Free</div><div class="metric-v text-green" id="m-save">0.00 GB</div></div>
+          <div class="metric"><div class="metric-k" id="t-m-zero">0-Byte Files</div><div class="metric-v text-warn" id="m-zero">0</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span id="t-top-groups">Top Duplicate Groups</span><span class="badge" id="m-groups">0 groups</span></div>
+          <div id="sample-list" class="sample-list">
+            <div style="color: var(--muted); font-size: 12.5px;" id="t-no-scan">Run a SHA-256 scan to preview exact duplicate groups before deleting.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIDEO COMPRESSOR -->
+      <div id="panel-compress" class="panel">
+        <div class="card">
+          <div class="row">
+            <span class="field-label" id="t-c-target">Target Drive / Folder</span>
+            <input type="text" id="comp-path" class="grow" value="E:\" />
+            <button class="btn" id="btn-c-browse">Browse...</button>
+          </div>
+          <div class="row">
+            <span class="field-label" id="t-min-mb">Min Video Size (MB)</span>
+            <input type="number" id="comp-min-mb" value="100" min="1" style="width: 110px;" />
+            <span class="field-label" style="min-width: auto; margin-left: 12px;" id="t-enc">Encoder</span>
+            <select id="comp-enc">
+              <option value="auto">Auto GPU (AMD / NVIDIA / Intel)</option>
+              <option value="hevc_amf">AMD AMF (hevc_amf)</option>
+              <option value="hevc_nvenc">NVIDIA NVENC (hevc_nvenc)</option>
+              <option value="hevc_qsv">Intel QuickSync (hevc_qsv)</option>
+              <option value="libx265">CPU Software (libx265)</option>
+            </select>
+          </div>
+          <div class="row">
+            <span class="field-label" id="t-qual">Quality Preset</span>
+            <select id="comp-qual" class="grow">
+              <option value="26">High Quality (QP 26 · ~50–65% smaller)</option>
+              <option value="29">Balanced (QP 29 · ~65–75% smaller)</option>
+              <option value="32">Compact (QP 32 · ~70–80% smaller)</option>
+            </select>
+          </div>
+          <div class="checks">
+            <label class="chk"><input type="checkbox" id="chk-downscale" /><span id="t-downscale">Downscale 4K videos to 1080p</span></label>
+          </div>
+          <div class="row" style="margin-top: 8px;">
+            <button class="btn btn-primary" id="btn-compress">Start GPU H.265 Compression (0 B on C:\)</button>
+            <span id="ffmpeg-badge" class="badge badge-green">FFmpeg Ready</span>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><div class="metric-k" id="t-c-cand">Candidates</div><div class="metric-v" id="c-cand">0</div></div>
+          <div class="metric"><div class="metric-k" id="t-c-rep">Shrunk</div><div class="metric-v text-sky" id="c-rep">0</div></div>
+          <div class="metric"><div class="metric-k" id="t-c-skip">Kept Original</div><div class="metric-v text-warn" id="c-skip">0</div></div>
+          <div class="metric"><div class="metric-k" id="t-c-saved">Space Saved</div><div class="metric-v text-green" id="c-saved">0.00 GB</div></div>
+        </div>
+      </div>
+
+      <!-- DISK HEALTH & DEFRAG -->
+      <div id="panel-disk" class="panel">
+        <div class="card">
+          <div class="row">
+            <span class="field-label" id="t-drive">Drive Letter</span>
+            <select id="disk-drive" style="width: 90px;"></select>
+            <button class="btn btn-primary" id="btn-health">Check Health</button>
+            <button class="btn" id="btn-chkdsk">Read-Only CHKDSK</button>
+            <button class="btn" id="btn-defrag">Admin Defrag (UAC)</button>
+          </div>
+        </div>
+
+        <div class="card" id="health-card">
+          <div class="card-title">
+            <span id="h-title">Drive Overview</span>
+            <span id="h-status" class="badge">Not checked</span>
+          </div>
+          <div class="drive-bar"><div id="h-bar" class="drive-used" style="width: 0%"></div></div>
+          <div class="metrics" style="margin-top: 10px;">
+            <div class="metric"><div class="metric-k">Filesystem</div><div class="metric-v" id="h-fs">—</div></div>
+            <div class="metric"><div class="metric-k">Free Space</div><div class="metric-v text-green" id="h-free">—</div></div>
+            <div class="metric"><div class="metric-k">Total Size</div><div class="metric-v" id="h-total">—</div></div>
+            <div class="metric"><div class="metric-k">Bus / Media</div><div class="metric-v" id="h-bus" style="font-size: 13px;">—</div></div>
+          </div>
+          <div style="margin-top: 10px; font-size: 12px; color: var(--muted);" id="h-model">Model: —</div>
+        </div>
+      </div>
+
+      <!-- LOG -->
+      <div id="panel-log" class="panel">
+        <div id="log-box" class="log-box">Ready.</div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="prog-track"><div id="prog-fill" class="prog-fill"></div></div>
+      <div class="foot-row">
+        <div><span id="status-dot" class="dot"></span><span id="status-text">Ready</span></div>
+        <button class="btn" id="btn-stop" style="padding: 4px 12px; font-size: 12px;" disabled>Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        subtitle: "Duplicate Media Cleaner · GPU H.265 Video Shrinker · Disk Health & Defrag",
+        tabDedupe: "Duplicates", tabCompress: "Video Shrink", tabDisk: "Disk & Defrag", tabLog: "Log",
+        target: "Target Drive / Folder", browse: "Browse...",
+        photos: "Photos (.jpg, .png, .heic, ...)", videos: "Videos (.mp4, .mov, .mpg, ...)",
+        zero: "Also delete empty (0-byte) files", prio: "Keep Priority Folder",
+        scan: "Scan Exact Duplicates (SHA-256)", del: "Permanently Delete (No Trash)",
+        mScanned: "Files Scanned", mDupes: "Duplicates Found", mSave: "Space to Free", mZero: "0-Byte Files",
+        topGroups: "Top Duplicate Groups", noScan: "Run a SHA-256 scan to preview exact duplicate groups before deleting.",
+        minMb: "Min Video Size (MB)", enc: "Encoder", qual: "Quality Preset",
+        downscale: "Downscale 4K videos to 1080p", startComp: "Start GPU H.265 Compression (0 B on C:\\)",
+        cCand: "Candidates", cRep: "Shrunk", cSkip: "Kept Original", cSaved: "Space Saved",
+        drive: "Drive Letter", health: "Check Health", chkdsk: "Read-Only CHKDSK", defrag: "Admin Defrag (UAC)",
+        stop: "Stop"
+      },
+      ru: {
+        subtitle: "Очистка дубликатов · GPU H.265 сжатие видео · Здоровье диска и дефрагментация",
+        tabDedupe: "Дубликаты", tabCompress: "Сжатие видео", tabDisk: "Диск и дефраг", tabLog: "Журнал",
+        target: "Диск / Папка", browse: "Обзор...",
+        photos: "Фото (.jpg, .png, .heic, ...)", videos: "Видео (.mp4, .mov, .mpg, ...)",
+        zero: "Также удалить пустые файлы (0 байт)", prio: "Приоритетная папка",
+        scan: "Найти дубликаты (SHA-256)", del: "Удалить навсегда (без Корзины)",
+        mScanned: "Проверено", mDupes: "Дубликатов", mSave: "Освободится", mZero: "Файлов 0 байт",
+        topGroups: "Крупнейшие группы дубликатов", noScan: "Запустите SHA-256 сканирование для просмотра дубликатов перед удалением.",
+        minMb: "Мин. размер (МБ)", enc: "Кодировщик", qual: "Качество",
+        downscale: "Уменьшить 4K видео до 1080p", startComp: "Запустить GPU H.265 сжатие (0 Б на C:\\)",
+        cCand: "Найдено", cRep: "Сжато", cSkip: "Оставлено", cSaved: "Сэкономлено",
+        drive: "Буква диска", health: "Проверить диск", chkdsk: "CHKDSK (чтение)", defrag: "Дефрагментация (Админ)",
+        stop: "Стоп"
+      }
+    };
+
+    let lang = "en";
+    const $ = id => document.getElementById(id);
+
+    function applyLang() {
+      const t = I18N[lang];
+      $("t-subtitle").textContent = t.subtitle;
+      $("t-tab-dedupe").textContent = t.tabDedupe;
+      $("t-tab-compress").textContent = t.tabCompress;
+      $("t-tab-disk").textContent = t.tabDisk;
+      $("t-tab-log").textContent = t.tabLog;
+      $("t-d-target").textContent = t.target;
+      $("t-c-target").textContent = t.target;
+      $("btn-d-browse").textContent = t.browse;
+      $("btn-c-browse").textContent = t.browse;
+      $("t-photos").textContent = t.photos;
+      $("t-videos").textContent = t.videos;
+      $("t-zero").textContent = t.zero;
+      $("t-prio").textContent = t.prio;
+      $("btn-scan").textContent = t.scan;
+      $("btn-delete").textContent = t.del;
+      $("t-m-scanned").textContent = t.mScanned;
+      $("t-m-dupes").textContent = t.mDupes;
+      $("t-m-save").textContent = t.mSave;
+      $("t-m-zero").textContent = t.mZero;
+      $("t-top-groups").textContent = t.topGroups;
+      if ($("t-no-scan")) $("t-no-scan").textContent = t.noScan;
+      $("t-min-mb").textContent = t.minMb;
+      $("t-enc").textContent = t.enc;
+      $("t-qual").textContent = t.qual;
+      $("t-downscale").textContent = t.downscale;
+      $("btn-compress").textContent = t.startComp;
+      $("t-c-cand").textContent = t.cCand;
+      $("t-c-rep").textContent = t.cRep;
+      $("t-c-skip").textContent = t.cSkip;
+      $("t-c-saved").textContent = t.cSaved;
+      $("t-drive").textContent = t.drive;
+      $("btn-health").textContent = t.health;
+      $("btn-chkdsk").textContent = t.chkdsk;
+      $("btn-defrag").textContent = t.defrag;
+      $("btn-stop").textContent = t.stop;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + target));
+      });
+    });
+
+    $("btn-lang").addEventListener("click", () => {
+      lang = lang === "en" ? "ru" : "en";
+      applyLang();
+    });
+
+    async function poll() {
+      if (!window.pywebview || !window.pywebview.api) return;
+      try {
+        const st = await window.pywebview.api.get_state();
+        $("status-text").textContent = st.status;
+        $("prog-fill").style.width = st.progress + "%";
+        $("prog-fill").classList.toggle("active", st.running);
+        $("status-dot").classList.toggle("busy", st.running);
+        $("btn-stop").disabled = !st.running;
+
+        if (st.logs.length) {
+          const box = $("log-box");
+          const txt = st.logs.join("\n");
+          if (box.textContent !== txt) {
+            box.textContent = txt;
+            box.scrollTop = box.scrollHeight;
+          }
+        }
+
+        if (st.scan) {
+          $("m-scanned").textContent = st.scan.total_scanned.toLocaleString();
+          $("m-dupes").textContent = st.scan.removable.toLocaleString();
+          $("m-save").textContent = st.scan.removable_gb.toFixed(2) + " GB";
+          $("m-zero").textContent = st.scan.zero_byte.toLocaleString();
+          $("m-groups").textContent = st.scan.groups + " groups";
+          $("btn-delete").disabled = st.running || (st.scan.removable === 0 && st.scan.zero_byte === 0);
+          if (st.scan.samples && st.scan.samples.length) {
+            $("sample-list").innerHTML = st.scan.samples.map(s =>
+              `<div class="sample-item"><span class="truncate">${s.first}</span><span style="flex-shrink:0;color:var(--primary)">${s.mb} MB × ${s.copies}</span></div>`
+            ).join("");
+          }
+        } else {
+          $("btn-delete").disabled = true;
+        }
+
+        if (st.compress) {
+          $("c-cand").textContent = st.compress.total;
+          $("c-rep").textContent = st.compress.replaced;
+          $("c-skip").textContent = st.compress.skipped;
+          $("c-saved").textContent = st.compress.saved_gb.toFixed(2) + " GB";
+        }
+
+        if (st.health) {
+          const h = st.health;
+          $("h-title").textContent = `Drive ${h.letter}:\\ ${h.label ? "(" + h.label + ")" : ""}`;
+          $("h-status").textContent = h.health_status;
+          $("h-status").className = "badge " + (h.health_status.toLowerCase() === "healthy" ? "badge-green" : "badge-warn");
+          const pct = h.total_gb > 0 ? Math.min(100, (h.used_gb / h.total_gb) * 100) : 0;
+          $("h-bar").style.width = pct.toFixed(1) + "%";
+          $("h-fs").textContent = h.filesystem;
+          $("h-free").textContent = h.free_gb.toFixed(2) + " GB";
+          $("h-total").textContent = h.total_gb.toFixed(2) + " GB";
+          $("h-bus").textContent = `${h.bus_type} / ${h.media_type}`;
+          $("h-model").textContent = `Model: ${h.model}`;
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener("pywebviewready", async () => {
+      const info = await window.pywebview.api.get_init();
+      $("app-name").textContent = info.app;
+      $("app-ver").textContent = "v" + info.version;
+      if (info.icon) $("app-icon").src = info.icon;
+      $("dedupe-path").value = info.default_drive + ":\\";
+      $("comp-path").value = info.default_drive + ":\\";
+      const sel = $("disk-drive");
+      sel.innerHTML = info.drives.map(d => `<option value="${d}">${d}:\\</option>`).join("");
+      sel.value = info.default_drive;
+      $("ffmpeg-badge").textContent = info.ffmpeg_ok ? "FFmpeg Ready" : "FFmpeg Missing";
+      $("ffmpeg-badge").className = "badge " + (info.ffmpeg_ok ? "badge-green" : "badge-warn");
+
+      $("btn-d-browse").onclick = async () => { $("dedupe-path").value = await window.pywebview.api.browse_folder($("dedupe-path").value); };
+      $("btn-c-browse").onclick = async () => { $("comp-path").value = await window.pywebview.api.browse_folder($("comp-path").value); };
+      $("btn-scan").onclick = () => window.pywebview.api.start_scan($("dedupe-path").value, $("chk-photos").checked, $("chk-videos").checked);
+      $("btn-delete").onclick = () => {
+        if (confirm("Permanently delete verified duplicates directly from disk (NO Recycle Bin)?")) {
+          window.pywebview.api.start_delete($("prio-folder").value, $("chk-zero").checked);
+        }
+      };
+      $("btn-compress").onclick = () => {
+        if (confirm("Start GPU H.265 video compression? Temp files are written ONLY on the target drive (0 bytes on C:\\).")) {
+          window.pywebview.api.start_compress($("comp-path").value, parseInt($("comp-min-mb").value, 10), $("comp-enc").value, parseInt($("comp-qual").value, 10), $("chk-downscale").checked);
+        }
+      };
+      $("btn-health").onclick = () => window.pywebview.api.check_health($("disk-drive").value);
+      $("btn-chkdsk").onclick = () => window.pywebview.api.run_chkdsk($("disk-drive").value);
+      $("btn-defrag").onclick = () => window.pywebview.api.launch_defrag($("disk-drive").value);
+      $("btn-stop").onclick = () => window.pywebview.api.stop_task();
+
+      setInterval(poll, 700);
+      poll();
+    });
+  </script>
+</body>
+</html>

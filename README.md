@@ -1,4 +1,8 @@
-# VaultSweep
+<p align="center">
+  <img src="assets/icon.png" alt="VaultSweep Icon" width="96" />
+</p>
+
+# VaultSweep v2.0.0
 
 **English** | **[Русский](#русский)**
 
@@ -6,7 +10,7 @@
 
 ## English
 
-> **Direct Download (Windows 10/11):** [Download VaultSweep.exe (v1.0.0)](https://github.com/JosephFareez/VaultSweep/releases/latest/download/VaultSweep.exe) · *(also stored in [`dist/VaultSweep.exe`](dist/VaultSweep.exe))*
+> **Direct Download (Windows 10/11):** [Download VaultSweep.exe (v2.0.0)](https://github.com/JosephFareez/VaultSweep/releases/latest/download/VaultSweep.exe) · *(also stored in [`dist/VaultSweep.exe`](dist/VaultSweep.exe))*
 
 **VaultSweep** is a lightweight, zero-bloat Windows desktop utility for reclaiming gigabytes of storage from photo and video archives — without touching or filling your `C:\` drive.
 
@@ -67,7 +71,7 @@ VaultSweep/
 
 ## Русский
 
-> **Прямая загрузка (Windows 10/11):** [Скачать VaultSweep.exe (v1.0.0)](https://github.com/JosephFareez/VaultSweep/releases/latest/download/VaultSweep.exe) · *(также доступен в [`dist/VaultSweep.exe`](dist/VaultSweep.exe))*
+> **Прямая загрузка (Windows 10/11):** [Скачать VaultSweep.exe (v2.0.0)](https://github.com/JosephFareez/VaultSweep/releases/latest/download/VaultSweep.exe) · *(также доступен в [`dist/VaultSweep.exe`](dist/VaultSweep.exe))*
 
 **VaultSweep** — лёгкая настольная утилита для Windows, которая освобождает десятки гигабайт в фото- и видеоархивах **без использования и заполнения системного диска `C:\`**.
 
