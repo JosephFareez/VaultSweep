@@ -4,6 +4,9 @@
 
 # VaultSweep v2.0.0
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/JosephFareez/VaultSweep)](https://github.com/JosephFareez/VaultSweep/releases/latest)
+
 **English** | **[Русский](#русский)**
 
 ---
@@ -66,6 +69,10 @@ VaultSweep/
         ├── compressor.py         # GPU H.265 FFmpeg batch compressor with ffprobe verification
         └── disk_tools.py         # Drive health check, read-only chkdsk, and UAC defrag
 ```
+
+### License
+
+This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
 
 ---
 
